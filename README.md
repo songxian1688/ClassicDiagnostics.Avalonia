@@ -158,6 +158,8 @@ Multi-window safe: every VS Code window's extension host listens on its **own ra
 
 The server binds to loopback only; no data leaves your machine.
 
+When no registered extension instance is found (extension not installed, or VS Code not running), DevTools shows a dismissible info bar under the Accelerate banner explaining what is needed; it disappears once a window registers.
+
 ## Current Scope
 
 `ClassicDiagnostics.Avalonia` is focused on local, classic F12 diagnostics for Avalonia 12+ applications. The current preview keeps the familiar logical tree, visual tree, events, property details, overlays, hotkeys, and screenshot workflow from the original DevTools lineage.
