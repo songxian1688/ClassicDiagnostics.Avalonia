@@ -220,7 +220,11 @@ internal class PropertyValueEditorView : ReactiveUserControl<PropertyViewModel>
                 new TextToValueConverter(),
                 t =>
                 {
+#if AVALONIA11
+                    t.Watermark = "(null)";
+#else
                     t.PlaceholderText = "(null)";
+#endif
                 },
                 TextBox.IsReadOnlyProperty);
 

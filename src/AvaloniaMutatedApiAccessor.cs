@@ -2,6 +2,18 @@ namespace ClassicDiagnostics.Avalonia;
 
 internal static class AvaloniaMutatedApiAccessor
 {
+#if AVALONIA11
+    // Avalonia 11 exposes PointToScreen on IRenderRoot / VisualExtensions.
+    public static PixelPoint? PointToScreen(IInputRoot source, Point point)
+    {
+        if (source is global::Avalonia.Rendering.IRenderRoot renderRoot)
+        {
+            return renderRoot.PointToScreen(point);
+        }
+
+        return null;
+    }
+#else
     private static readonly Func<PresentationSource, Point, PixelPoint?> PointToScreenFunc;
 
     static AvaloniaMutatedApiAccessor()
@@ -34,4 +46,5 @@ internal static class AvaloniaMutatedApiAccessor
     /// <param name="point"></param>
     /// <returns></returns>
     public static PixelPoint? PointToScreen(PresentationSource source, Point point) => PointToScreenFunc.Invoke(source, point);
+#endif
 }

@@ -16,19 +16,32 @@ internal static class CommonConverters
         convert: x => x?.GetType()
     );
 
+#if AVALONIA11
+    // Avalonia 11's FuncValueConverter has no convertBack constructor overload.
+    public static IValueConverter StringToUri { get; } = new FuncValueConverter<string?, Uri?>(
+        convert: x => Uri.TryCreate(x, UriKind.RelativeOrAbsolute, out var uri) ? uri : null
+    );
+#else
     public static IValueConverter StringToUri { get; } = new FuncValueConverter<string?, Uri?>(
         convert: x => Uri.TryCreate(x, UriKind.RelativeOrAbsolute, out var uri) ? uri : null,
         convertBack: x => x?.ToString()
     );
+#endif
 
     public static IValueConverter ColorToBrush { get; } = new FuncValueConverter<Color, SolidColorBrush>(
         convert: color => new SolidColorBrush(color)
     );
 
+#if AVALONIA11
+    public static IValueConverter DateTimeOffsetToString { get; } = new FuncValueConverter<DateTimeOffset, object?, string>(
+        convert: (x, p) => x.DateTime.ToLocalTime().ToString(p?.ToString())
+    );
+#else
     public static IValueConverter DateTimeOffsetToString { get; } = new FuncValueConverter<DateTimeOffset, object?, string>(
         convert: (x, p) => x.DateTime.ToLocalTime().ToString(p?.ToString()),
         convertBack: (x, p) => DateTimeOffset.ParseExact(x ?? string.Empty, p?.ToString() ?? "o", null)
     );
+#endif
 
     public static IValueConverter TimeSpanToSeconds { get; } = new FuncValueConverter<TimeSpan, string?, string>(
         convert: (x, format) => x.TotalSeconds.ToString(format));

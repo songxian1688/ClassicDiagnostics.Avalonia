@@ -49,7 +49,11 @@ internal sealed class CommitTextBox : TextBox
         }
     }
 
+#if AVALONIA11
+    protected override void OnLostFocus(global::Avalonia.Interactivity.RoutedEventArgs e)
+#else
     protected override void OnLostFocus(FocusChangedEventArgs e)
+#endif
     {
         base.OnLostFocus(e);
 

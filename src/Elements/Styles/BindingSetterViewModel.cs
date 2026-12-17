@@ -30,6 +30,7 @@ internal class BindingSetterViewModel : SetterViewModel
                 ValueTypeTooltip = "Compiled Binding";
                 break;
             }
+#if !AVALONIA11
             case CompiledBinding compiledBinding:
             {
                 Path = compiledBinding.Path?.ToString();
@@ -37,6 +38,7 @@ internal class BindingSetterViewModel : SetterViewModel
                 ValueTypeTooltip = "Compiled Binding";
                 break;
             }
+#endif
             case TemplateBinding templateBinding:
             {
                 if (templateBinding.Property is { } templateProperty)

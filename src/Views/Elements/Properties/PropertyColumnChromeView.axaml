@@ -51,7 +51,7 @@
       <controls:FilterTextBox
         Grid.Row="1" BorderThickness="0"
         DataContext="{Binding Content.Filter}"
-        PlaceholderText="Filter properties"
+        controls:TextBoxCompat.Placeholder="Filter properties"
         Text="{Binding FilterString}"
         UseCaseSensitiveFilter="{Binding UseCaseSensitiveFilter}"
         UseRegexFilter="{Binding UseRegexFilter}"

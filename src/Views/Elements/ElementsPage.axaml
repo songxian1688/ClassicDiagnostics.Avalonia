@@ -90,7 +90,7 @@
         Margin="6,4" ColumnDefinitions="*,Auto,Auto,Auto,Auto"
         IsVisible="{Binding Find.IsVisible}">
         <controls:FilterTextBox
-          x:Name="FindTextBox" PlaceholderText="Find by string or selector"
+          x:Name="FindTextBox" controls:TextBoxCompat.Placeholder="Find by string or selector"
           Text="{Binding Find.Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
           UseCaseSensitiveFilter="{Binding Find.UseCaseSensitiveFilter}"
           UseRegexFilter="{Binding Find.UseRegexFilter}"

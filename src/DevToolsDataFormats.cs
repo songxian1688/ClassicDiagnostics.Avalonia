@@ -5,6 +5,13 @@
 /// </summary>
 public static class DevToolsDataFormats
 {
+#if AVALONIA11
+    /// <summary>
+    ///     Gets the clipboard data format name representing a selector.
+    ///     It's used for quick format recognition in IDEs.
+    /// </summary>
+    public const string Selector = "Avalonia_DevTools_Selector";
+#else
     // TODO: this name isn't ideal. For instance, it's not a valid UTI for macOS.
     // We currently have a converter in place in native code for backwards compatibility with IDataObject,
     // but this should ideally be removed at some point.
@@ -15,4 +22,5 @@ public static class DevToolsDataFormats
     ///     It's used for quick format recognition in IDEs.
     /// </summary>
     public static DataFormat<string> Selector { get; } = DataFormat.CreateStringPlatformFormat("Avalonia_DevTools_Selector");
+#endif
 }

@@ -54,7 +54,7 @@
         </ItemsControl>
         <Grid ColumnDefinitions="*,Auto">
           <TextBox
-            Grid.Column="0" PlaceholderText="Add class"
+            Grid.Column="0" controls:TextBoxCompat.Placeholder="Add class"
             Text="{Binding NewClassName, Mode=TwoWay}"/>
           <Button
             Grid.Column="1" Margin="4,0,0,0"
@@ -92,7 +92,7 @@
         </ItemsControl>
         <Grid ColumnDefinitions="*,Auto">
           <TextBox
-            Grid.Column="0" PlaceholderText="Add pseudo class"
+            Grid.Column="0" controls:TextBoxCompat.Placeholder="Add pseudo class"
             Text="{Binding NewPseudoClassName, Mode=TwoWay}"/>
           <Button
             Grid.Column="1" Margin="4,0,0,0"
@@ -131,7 +131,7 @@
           Grid.Row="1" Grid.Column="0"
           Margin="2"
           DataContext="{Binding TreePage.SettersFilter}"
-          PlaceholderText="Filter values"
+          controls:TextBoxCompat.Placeholder="Filter values"
           Text="{Binding FilterString}"
           UseCaseSensitiveFilter="{Binding UseCaseSensitiveFilter}"
           UseRegexFilter="{Binding UseRegexFilter}"

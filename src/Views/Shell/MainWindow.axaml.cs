@@ -34,11 +34,19 @@ internal partial class MainWindow : Window, IStyleHost
             {
                 switch (x)
                 {
+#if AVALONIA11
+                    case RawPointerEventArgs pointerEventArgs:
+                    {
+                        _lastPointerPosition = AvaloniaMutatedApiAccessor.PointToScreen(pointerEventArgs.Root, pointerEventArgs.Position) ?? default;
+                        break;
+                    }
+#else
                     case RawPointerEventArgs { Root: PresentationSource source } pointerEventArgs:
                     {
                         _lastPointerPosition = AvaloniaMutatedApiAccessor.PointToScreen(source, pointerEventArgs.Position) ?? default;
                         break;
                     }
+#endif
                     case RawKeyEventArgs { Type: RawKeyEventType.KeyDown } keyEventArgs:
                     {
                         RawKeyDown(keyEventArgs);

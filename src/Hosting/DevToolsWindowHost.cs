@@ -46,7 +46,7 @@ internal static class DevToolsWindowHost
     {
         foreach (var root in rootSource.Items)
         {
-            if (root.FocusManager.GetFocusedElement() is not Control control)
+            if (root.FocusManager?.GetFocusedElement() is not Control control)
             {
                 continue;
             }

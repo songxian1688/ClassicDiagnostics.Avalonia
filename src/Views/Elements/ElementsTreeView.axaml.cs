@@ -86,6 +86,12 @@ internal partial class ElementsTreeView : ReactiveUserControl<ElementsTreeViewMo
     {
         if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
         {
+#if AVALONIA11
+            var dataObject = new DataObject();
+            dataObject.Set(DataFormats.Text, ToText(selector));
+            dataObject.Set(DevToolsDataFormats.Selector, selector);
+            clipboard.SetDataObjectAsync(dataObject);
+#else
             var dataTransferItem = new DataTransferItem();
             dataTransferItem.SetText(ToText(selector));
             dataTransferItem.Set(DevToolsDataFormats.Selector, selector);
@@ -93,6 +99,7 @@ internal partial class ElementsTreeView : ReactiveUserControl<ElementsTreeViewMo
             var dataTransfer = new DataTransfer();
             dataTransfer.Add(dataTransferItem);
             clipboard.SetDataAsync(dataTransfer);
+#endif
         }
     }
 
