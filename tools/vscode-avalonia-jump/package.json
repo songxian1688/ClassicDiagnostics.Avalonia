@@ -1,0 +1,35 @@
+{
+  "name": "avalonia-devtools-jump",
+  "displayName": "Avalonia DevTools Jump",
+  "description": "Receives XAML source locations from ClassicDiagnostics.Avalonia DevTools over TCP and opens the file at the exact line/column in VS Code.",
+  "version": "0.0.1",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Avalonia DevTools Jump",
+      "properties": {
+        "avaloniaDevToolsJump.port": {
+          "type": "number",
+          "default": 17890,
+          "description": "TCP port to listen on for source location messages from DevTools (127.0.0.1 only)."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "avaloniaDevToolsJump.restartServer",
+        "title": "Avalonia DevTools Jump: Restart TCP Server"
+      }
+    ]
+  }
+}
