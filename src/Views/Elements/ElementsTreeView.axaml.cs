@@ -1,3 +1,5 @@
+using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -14,6 +16,20 @@ internal partial class ElementsTreeView : ReactiveUserControl<ElementsTreeViewMo
     public ElementsTreeView(ElementsTreeViewModel viewModel) : base(viewModel)
     {
         InitializeComponent();
+    }
+
+    /// <summary>
+    /// Handles the "&gt;" jump button on tree nodes: sends the node's XAML
+    /// source location to VS Code.
+    /// </summary>
+    private void HandleJumpToSourceClick(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Button)?.DataContext is TreeNodeViewModel node)
+        {
+            RequiredViewModel.JumpNodeToSource(node);
+        }
+
+        e.Handled = true;
     }
 
     protected void HandleTreePointerMoved(object? sender, PointerEventArgs e)

@@ -11,6 +11,14 @@ namespace ClassicDiagnostics.Avalonia.Elements.Trees;
 
 internal sealed class TreeNodeViewModel : ViewModelBase, IDisposable
 {
+    private readonly Action<TreeNodeViewModel>? _jumpToSource;
+
+    /// <summary>
+    /// Internal access for the nested collection class to propagate the
+    /// jump callback to child nodes.
+    /// </summary>
+    internal Action<TreeNodeViewModel>? JumpToSourceCallback => _jumpToSource;
+
     public TreeNodeViewModelCollection Children { get; }
 
     public string Classes
@@ -18,6 +26,12 @@ internal sealed class TreeNodeViewModel : ViewModelBase, IDisposable
         get => _classes;
         private set => SetProperty(ref _classes, value);
     }
+
+    /// <summary>
+    /// Whether the jump-to-source action is available for this node: the
+    /// element or one of its logical ancestors has XAML source info.
+    /// </summary>
+    public bool CanJumpToSource => _jumpToSource is not null;
 
     public string? ElementName => Model.ElementName;
 
@@ -39,10 +53,11 @@ internal sealed class TreeNodeViewModel : ViewModelBase, IDisposable
     private bool _isDisposed;
     private string _classes;
 
-    public TreeNodeViewModel(TreeNodeModel model, TreeNodeViewModel? parent = null)
+    public TreeNodeViewModel(TreeNodeModel model, TreeNodeViewModel? parent, Action<TreeNodeViewModel>? jumpToSource = null)
     {
         Model = model ?? throw new ArgumentNullException(nameof(model));
         Parent = parent;
+        _jumpToSource = jumpToSource;
         _classes = string.Empty;
         Children = new TreeNodeViewModelCollection(this, model.Children);
         FontWeight = model.IsRoot ? FontWeight.Bold : FontWeight.Normal;
@@ -58,6 +73,16 @@ internal sealed class TreeNodeViewModel : ViewModelBase, IDisposable
                         string.Empty;
                 });
         }
+    }
+
+    /// <summary>
+    /// Jump to the XAML source of this node (or its nearest ancestor with
+    /// source info) in VS Code. Invoked by the "&gt;" button on the node and
+    /// by the Ctrl+Alt hotkey.
+    /// </summary>
+    public void JumpToSource()
+    {
+        _jumpToSource?.Invoke(this);
     }
 
     public void Dispose()
@@ -88,7 +113,7 @@ internal sealed class TreeNodeViewModelCollection : IAvaloniaReadOnlyList<TreeNo
 
         foreach (var model in models)
         {
-            _inner.Add(new TreeNodeViewModel(model, owner));
+            _inner.Add(new TreeNodeViewModel(model, owner, owner.JumpToSourceCallback));
         }
 
         _models.CollectionChanged += HandleModelsCollectionChanged;
@@ -194,7 +219,7 @@ internal sealed class TreeNodeViewModelCollection : IAvaloniaReadOnlyList<TreeNo
             DisposeAndClear();
             foreach (var model in _models)
             {
-                _inner.Add(new TreeNodeViewModel(model, _owner));
+                _inner.Add(new TreeNodeViewModel(model, _owner, _owner.JumpToSourceCallback));
             }
             return;
         }
@@ -217,7 +242,7 @@ internal sealed class TreeNodeViewModelCollection : IAvaloniaReadOnlyList<TreeNo
             var index = e.NewStartingIndex >= 0 ? e.NewStartingIndex : _inner.Count;
             foreach (var newModel in e.NewItems.OfType<TreeNodeModel>())
             {
-                _inner.Insert(index++, new TreeNodeViewModel(newModel, _owner));
+                _inner.Insert(index++, new TreeNodeViewModel(newModel, _owner, _owner.JumpToSourceCallback));
             }
         }
     }

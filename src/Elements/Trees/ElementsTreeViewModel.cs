@@ -17,7 +17,7 @@ internal class ElementsTreeViewModel : ReactiveViewModelBase
     {
         MainView = mainView;
         _selectionCoordinator = selectionCoordinator;
-        Nodes = nodes.Select(node => new TreeNodeViewModel(node)).ToArray();
+        Nodes = nodes.Select(node => new TreeNodeViewModel(node, null, JumpNodeToSource)).ToArray();
 
         PropertiesFilter = new FilterViewModel();
         PropertiesFilter.RefreshFilter += HandlePropertiesFilterRefreshFilter;
@@ -31,6 +31,30 @@ internal class ElementsTreeViewModel : ReactiveViewModelBase
     }
 
     public MainViewModel MainView { get; }
+
+    /// <summary>
+    /// Jumps to the XAML source of the given tree node in VS Code; used by
+    /// the node "&gt;" buttons and the Ctrl+Alt hotkey.
+    /// </summary>
+    internal void JumpNodeToSource(TreeNodeViewModel node)
+    {
+        if (node.Model.Target is AvaloniaObject avaloniaObject)
+        {
+            XamlSourceJumper.SendToVSCode(avaloniaObject);
+        }
+    }
+
+    /// <summary>
+    /// Jumps to the XAML source of the currently selected node; used by the
+    /// Ctrl+Alt hotkey via MainViewModel.
+    /// </summary>
+    internal void JumpNodeToSourceForSelection()
+    {
+        if (SelectedNode is { } node)
+        {
+            JumpNodeToSource(node);
+        }
+    }
 
     public FilterViewModel PropertiesFilter { get; }
 

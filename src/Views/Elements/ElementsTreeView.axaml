@@ -22,6 +22,17 @@
             <TextBlock
               Foreground="Gray"
               Text="{Binding ElementName}"/>
+            <!-- Jump to XAML source in VS Code (VS-style) -->
+            <Button
+              Padding="4,0" Background="Transparent"
+              BorderThickness="0" CornerRadius="2"
+              Cursor="Hand" FontSize="11"
+              FontWeight="Bold" Foreground="Gray"
+              IsVisible="{Binding CanJumpToSource}"
+              ToolTip.Tip="Jump to XAML source in VS Code (Ctrl+Alt)"
+              Click="HandleJumpToSourceClick">
+              <TextBlock Text="&gt;"/>
+            </Button>
           </StackPanel>
         </TreeDataTemplate>
       </TreeView.DataTemplates>
