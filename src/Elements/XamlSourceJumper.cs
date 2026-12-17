@@ -12,6 +12,13 @@ namespace ClassicDiagnostics.Avalonia.Elements;
 internal static class XamlSourceJumper
 {
     /// <summary>
+    /// Raised (from a background thread) whenever a jump attempt could not
+    /// reach any registered VS Code instance; the UI listens to re-show the
+    /// hint info bar. Handlers must marshal to the UI thread themselves.
+    /// </summary>
+    public static event EventHandler? JumpUnavailable;
+
+    /// <summary>
     /// Returns the source info of the object, or of its nearest logical
     /// ancestor when the object itself was generated without source info
     /// (e.g. the implicit TextBlock inside a ListBoxItem).
@@ -60,6 +67,7 @@ internal static class XamlSourceJumper
                     DevToolsDiagnostics.Report(
                         new InvalidOperationException("No Avalonia DevTools Jump instance registered."),
                         "No running VS Code window with the Avalonia DevTools Jump extension was found in " + VSCodeJumpRouter.RegistrationDir + ".");
+                    JumpUnavailable?.Invoke(null, EventArgs.Empty);
                     return;
                 }
 
@@ -84,6 +92,7 @@ internal static class XamlSourceJumper
             catch (Exception exception)
             {
                 DevToolsDiagnostics.Report(exception, "Failed to send source location to VS Code (is the Avalonia DevTools Jump extension running?).");
+                JumpUnavailable?.Invoke(null, EventArgs.Empty);
             }
         });
     }

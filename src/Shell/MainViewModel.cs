@@ -4,6 +4,7 @@ using Avalonia.Input.Raw;
 using Avalonia.Media;
 using Avalonia.Metadata;
 using Avalonia.Rendering;
+using Avalonia.Threading;
 using ClassicDiagnostics.Avalonia.Elements;
 using ClassicDiagnostics.Avalonia.Elements.Properties;
 using ClassicDiagnostics.Avalonia.Elements.Trees;
@@ -54,6 +55,9 @@ internal class MainViewModel : ReactiveViewModelBase
 
         UpdateFocusedControl();
         UpdateVSCodeJumpHintVisibility();
+        XamlSourceJumper.JumpUnavailable += HandleJumpUnavailable;
+        Disposable.Create(() => XamlSourceJumper.JumpUnavailable -= HandleJumpUnavailable)
+            .AddTo(LifetimeDisposables);
 
         var keyboard = KeyboardDevice.Instance;
         if (keyboard is not null)
@@ -157,7 +161,17 @@ internal class MainViewModel : ReactiveViewModelBase
 
     internal void UpdateVSCodeJumpHintVisibility()
     {
+        // Show the hint whenever no extension instance is available right
+        // now (VS Code closed, or extension not installed/loaded); the
+        // "✕" only hides it for the current session. Visibility is
+        // refreshed on jump attempts so a later-failing route re-shows it.
         IsVSCodeJumpHintVisible = XamlSourceJumper.HasRegisteredVSCodeInstance() is false;
+    }
+
+    private void HandleJumpUnavailable(object? sender, EventArgs e)
+    {
+        // Raised from a background thread inside SendToVSCode.
+        Dispatcher.UIThread.Post(UpdateVSCodeJumpHintVisibility);
     }
 
     public string? FocusedControl
