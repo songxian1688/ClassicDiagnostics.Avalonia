@@ -21,6 +21,20 @@ While the new Accelerate tools are incredibly powerful and represent the future 
 
 Our goal is to provide a smooth transition for developers upgrading to Avalonia 12, while exploring the addition of small, practical utilities in the future.
 
+## ✨ What's New in This Fork
+
+This fork adds several practical enhancements on top of the upstream migration:
+
+1. **Fixed Ctrl+Shift hover-to-inspect** — The hotkey failed when `PointerOverRoot` was null (DevTools focused, or no prior pointer movement). It now falls back to resolving the active window from the application lifetime.
+2. **XAML source location** — The DevTools property panel now shows which `.axaml` file (and line/column) the selected control was declared in, using the runtime `XamlSourceInfo` diagnostics API:
+   - Displays a repository-relative path so same-named files stay distinguishable
+   - Wraps long paths instead of truncating them
+   - Works for `UserControl`s, templates, and styles — each element resolves to its own source file
+3. **Jump to VS Code** — Double-click the source location to open the file in VS Code at the exact line/column, via a small companion extension (`tools/vscode-avalonia-jump`) listening on `127.0.0.1:17890`. See [VS Code Jump](#-vs-code-jump) below.
+4. **DemoApp sample** — A demo application with named target controls (`samples/DemoApp`) for testing DevTools features, with F5 launch configuration included.
+
+Detailed notes are available in [doc/NEW_FEATURES.md](doc/NEW_FEATURES.md).
+
 ## 🤝 Community & Commitments
 
 As an open-source project building upon the incredible legacy of the Avalonia team, we want to be fully transparent about our scope and intentions. We maintain a humble stance and respect the official ecosystem:
@@ -88,9 +102,46 @@ public partial class App : Application
 }
 ```
 
+## 🎯 VS Code Jump
+
+The XAML source location shown in DevTools can be opened directly in VS Code at the exact line/column.
+
+### How it works
+
+```
+Your App (F12 DevTools)              VS Code
+┌──────────────────────┐         ┌───────────────────────────────┐
+│ Double-click the     │  TCP    │ Avalonia DevTools Jump        │
+│ source location      │ ──────► │ listens on 127.0.0.1:17890    │
+│ "MainWindow.axaml:   │         │ → opens the file              │
+│  26,12"              │         │ → cursor at line 26, col 12   │
+└──────────────────────┘         └───────────────────────────────┘
+```
+
+### Setup
+
+1. Install the bundled extension:
+
+   ```bash
+   code --install-extension tools/vscode-avalonia-jump/avalonia-devtools-jump-0.0.1.vsix
+   ```
+
+2. Reload the VS Code window. The status bar shows `Avalonia Jump :17890` when listening.
+
+### Usage
+
+1. Open DevTools with **F12** in your app
+2. Select a control (click it in the tree, or Ctrl+Shift hover)
+3. **Double-click** the source location at the bottom of the right panel
+4. VS Code opens the file with the cursor at the exact position
+
+The port can be changed via the `avaloniaDevToolsJump.port` setting. The server binds to loopback only; no data leaves your machine. With multiple VS Code windows, the first one owns the port.
+
 ## Current Scope
 
 `ClassicDiagnostics.Avalonia` is focused on local, classic F12 diagnostics for Avalonia 12+ applications. The current preview keeps the familiar logical tree, visual tree, events, property details, overlays, hotkeys, and screenshot workflow from the original DevTools lineage.
+
+This fork additionally ships: restored Ctrl+Shift hover inspection, XAML source location display with repository-relative paths, and VS Code jump integration via a local TCP bridge.
 
 The project is intentionally lightweight: it does not add a remote debugging service, does not replace Avalonia Accelerate, and does not try to become a full external diagnostics platform.
 
