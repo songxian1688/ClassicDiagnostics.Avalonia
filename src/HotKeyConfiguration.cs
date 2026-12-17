@@ -26,4 +26,10 @@ public class HotKeyConfiguration
     ///     Saves a Screenshot of the Selected Control in the Logical or Visual Tree Page
     /// </summary>
     public KeyGesture ScreenshotSelectedControl { get; init; } = new(Key.F8);
+
+    /// <summary>
+    ///     Jumps to the XAML source location of the Selected Control in Visual
+    ///     Studio Code (requires the Avalonia DevTools Jump extension).
+    /// </summary>
+    public KeyGesture JumpToSource { get; init; } = new(Key.None, KeyModifiers.Control | KeyModifiers.Alt);
 }

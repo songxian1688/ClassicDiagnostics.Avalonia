@@ -217,6 +217,10 @@ internal partial class MainWindow : Window, IStyleHost
         {
             InspectHoveredControl(root, ViewModel);
         }
+        else if (IsMatched(_hotKeys.JumpToSource, e.Key, modifiers))
+        {
+            JumpSelectedNodeToSource(ViewModel);
+        }
 
         static bool IsMatched(KeyGesture gesture, Key key, KeyModifiers modifiers)
         {
@@ -272,6 +276,11 @@ internal partial class MainWindow : Window, IStyleHost
     private static void ScreenshotSelectedControl(MainViewModel mainViewModel)
     {
         mainViewModel.Shot(null);
+    }
+
+    private static void JumpSelectedNodeToSource(MainViewModel mainViewModel)
+    {
+        mainViewModel.JumpSelectedNodeToSource();
     }
 
     private void InspectHoveredControl(TopLevel root, MainViewModel mainViewModel)

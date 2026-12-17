@@ -287,6 +287,15 @@ internal class MainViewModel : ReactiveViewModelBase
         _selectionCoordinator.RequestTreeNavigateTo(control, isVisualTree);
     }
 
+    /// <summary>
+    /// Jumps to the XAML source of the currently selected tree node in VS
+    /// Code; does nothing when no node is selected.
+    /// </summary>
+    public void JumpSelectedNodeToSource()
+    {
+        _elements.CurrentTree.JumpNodeToSourceForSelection();
+    }
+
     [DependsOn(nameof(ElementsTreeViewModel.SelectedNode))]
     [DependsOn(nameof(Content))]
     public bool CanShot(object? parameter)

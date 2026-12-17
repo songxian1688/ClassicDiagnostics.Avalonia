@@ -41,6 +41,10 @@ internal class HotKeyPageViewModel : ReactiveViewModelBase
                 CreateDescription(hotKeys.ScreenshotSelectedControl),
                 "Screenshot Selected Control",
                 "Saves a Screenshot of the Selected Control in the Logical or Visual Tree Page"),
+            new HotKeyDescription(
+                CreateDescription(hotKeys.JumpToSource),
+                "Jump to XAML Source",
+                "Opens the XAML source location of the selected Control in Visual Studio Code (requires the Avalonia DevTools Jump extension)"),
         ];
     }
 
