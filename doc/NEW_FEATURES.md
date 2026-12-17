@@ -1,6 +1,6 @@
 # 新功能说明
 
-本文档记录相对于上游仓库的新增功能，按提交顺序排列。
+本文档记录相对于上游仓库（[Sylinko/ClassicDiagnostics.Avalonia](https://github.com/Sylinko/ClassicDiagnostics.Avalonia)，其本身基于 Avalonia 团队开源的 Avalonia 11 `Avalonia.Diagnostics`）的新增功能，按提交顺序排列。
 
 ---
 
@@ -44,30 +44,53 @@
 
 ### VS Code 跳转
 
-**双击**源位置文本，将位置通过 TCP 发送到本机 127.0.0.1:17890，VS Code 扩展接收后打开对应文件并定位到行列（见第 3 节）。
+**双击**源位置文本、点击树节点的 **`>`** 按钮、或按 **Ctrl+Alt** 热键，将位置通过 TCP 发送到 VS Code 扩展并打开对应文件定位到行列（见第 3 节）。
+
+**多窗口路由**：每个 VSCode 窗口的扩展监听各自的随机本地端口，注册到 `/tmp/avalonia-jump-instances/`。DevTools 通过爬取自身进程的祖先 PID 链（`/proc` PPid），精确路由到"启动我的那个窗口"（F5 场景），同一目录开多个窗口也能正确区分。
+
+### 祖先回退
+
+编译器生成的元素（如 `<ListBoxItem>Row 1</ListBoxItem>` 内部的隐式 `TextBlock`）本身没有源信息，向上沿逻辑树查找最近的有源信息的祖先，显示/跳转到该位置。
 
 ---
 
 ## 3. VS Code 扩展：Avalonia DevTools Jump
 
-**提交：** `feat(tools): add VS Code extension to jump to XAML source locations`
+**提交：** `feat(tools): add VS Code extension to jump to XAML source locations` / `feat(tools): multi-window support for the VS Code jump extension`
 
 ### 功能
 
 位于 `tools/vscode-avalonia-jump/` 的 VS Code 扩展，作为 TCP 服务端接收 DevTools 发来的源位置消息，在 VS Code 中打开文件并定位光标。
 
-- 监听 `127.0.0.1:17890`（仅本机，端口可在设置 `avaloniaDevToolsJump.port` 中修改）
-- 接收换行分隔的 JSON 消息：`{"path":"...","line":26,"col":12}`
+- 每个窗口监听**各自的随机本地端口**（127.0.0.1），互不冲突
+- 注册到 `/tmp/avalonia-jump-instances/<扩展宿主PID>.json`（含端口、工作区、最近调试时间）
+- 接收换行分隔的 JSON 消息：`{"path":"...","line":26,"col":12}`，处理后回复 `ok` ACK
 - 打开文件后光标定位到指定行列，并滚动到视口中央
 - 状态栏右下角显示监听状态，点击可重启服务
 
 ### 安装
 
 ```bash
-code --install-extension tools/vscode-avalonia-jump/avalonia-devtools-jump-0.0.1.vsix
+code --install-extension tools/vscode-avalonia-jump/avalonia-devtools-jump-0.1.0.vsix
 ```
 
-安装后重载 VS Code 窗口即生效。多窗口时端口由最先打开的窗口占用。
+安装后重载 VS Code 窗口即生效。
+
+### 多窗口路由原理
+
+```
+VSCode 窗口 A (F5 启动 DemoApp)      VSCode 窗口 B
+exthost PID 100                     exthost PID 200
+随机端口 35123                       随机端口 38456
+    ↑                                   ↑
+    注册: /tmp/avalonia-jump-instances/100.json {pid:100, port:35123}
+          /tmp/avalonia-jump-instances/200.json {pid:200, port:38456}
+
+DemoApp (PID 链: DemoApp → ... → exthost 100)
+    双击源位置 → 爬 /proc PPid 链 → 100 ∈ 注册表 → 连 35123 → 精确跳到窗口 A
+```
+
+回退策略（按优先级）：祖先 PID 精确匹配 → 最近启动调试的窗口 → 唯一窗口 → 工作区路径匹配仓库根。
 
 ---
 
@@ -99,10 +122,19 @@ dotnet run --project samples/DemoApp/DemoApp.csproj -p:TargetFrameworks=net10.0
 
 ---
 
+## 6. 树节点 ">" 跳转按钮与 Ctrl+Alt 热键
+
+**提交：** `feat(devtools): ancestor fallback and ">" jump buttons on tree nodes` / `feat(devtools): Ctrl+Alt hotkey to jump the selected node to VS Code`
+
+- 逻辑树/视觉树每个节点行尾增加 **`>`** 按钮（VS2022 可视化树风格），仅在可跳转时显示，点击即跳转
+- **Ctrl+Alt** 热键对当前选中的节点直接跳转；通过 `DevToolsOptions.HotKeys.JumpToSource` 可配置，并已纳入 DevTools 的 HotKeys 管理页面
+
+---
+
 ## 快速验证流程
 
-1. VS Code 安装扩展并确认状态栏显示 `Avalonia Jump :17890`
+1. VS Code 安装扩展并确认状态栏显示 `Avalonia Jump :<端口>`（每窗口随机端口）
 2. 按 **F5** 启动 DemoApp
 3. 应用内按 **F12** 打开 DevTools
 4. Ctrl+Shift 悬停或在元素树中点击控件
-5. 右侧面板底部查看源位置，**双击**跳转到 VS Code 对应行列
+5. 右侧面板底部查看源位置；**双击**源位置 / 点击节点 **`>`** / 按 **Ctrl+Alt** 跳转到 VS Code 对应行列

@@ -21,6 +21,15 @@ While the new Accelerate tools are incredibly powerful and represent the future 
 
 Our goal is to provide a smooth transition for developers upgrading to Avalonia 12, while exploring the addition of small, practical utilities in the future.
 
+## 🌳 Project Lineage
+
+This repository is a **fork with enhancements** of [Sylinko/ClassicDiagnostics.Avalonia](https://github.com/Sylinko/ClassicDiagnostics.Avalonia), which itself is a community migration of the open-source Avalonia 11 `Avalonia.Diagnostics` originally created and maintained by the **Avalonia UI team and its contributors**.
+
+- **Upstream project**: [Sylinko/ClassicDiagnostics.Avalonia](https://github.com/Sylinko/ClassicDiagnostics.Avalonia) — the Avalonia 12 migration this fork is based on. Many thanks to Sylinko and their contributors for keeping the classic DevTools alive on Avalonia 12.
+- **Original codebase**: [AvaloniaUI/Avalonia.Diagnostics](https://github.com/AvaloniaUI/Avalonia.Diagnostics) (Avalonia 11 era) — the foundation everything here is built on. We are deeply grateful to the Avalonia team for years of open-source work on it.
+
+We build on top of their work and add practical new features; all credit for the core DevTools belongs to them.
+
 ## ✨ What's New in This Fork
 
 This fork adds several practical enhancements on top of the upstream migration:
@@ -29,8 +38,13 @@ This fork adds several practical enhancements on top of the upstream migration:
 2. **XAML source location** — The DevTools property panel now shows which `.axaml` file (and line/column) the selected control was declared in, using the runtime `XamlSourceInfo` diagnostics API:
    - Displays a repository-relative path so same-named files stay distinguishable
    - Wraps long paths instead of truncating them
+   - Falls back to the nearest logical ancestor with source info, so compiler-generated elements (e.g. the implicit `TextBlock` inside `<ListBoxItem>Row 1</ListBoxItem>`) still resolve
    - Works for `UserControl`s, templates, and styles — each element resolves to its own source file
-3. **Jump to VS Code** — Double-click the source location to open the file in VS Code at the exact line/column, via a small companion extension (`tools/vscode-avalonia-jump`) listening on `127.0.0.1:17890`. See [VS Code Jump](#-vs-code-jump) below.
+3. **Jump to VS Code** — Three ways to open the exact line/column in VS Code:
+   - Double-click the source location in the property panel
+   - Click the VS-style `>` button at the end of any tree node row
+   - Press **Ctrl+Alt** (configurable via `DevToolsOptions.HotKeys.JumpToSource`, listed in the HotKeys page)
+   - Multi-window safe: each VS Code window runs a companion extension (`tools/vscode-avalonia-jump`) on its own random loopback port; jump requests are routed to the window that launched the app (F5) by walking the process ancestry. See [VS Code Jump](#-vs-code-jump) below.
 4. **DemoApp sample** — A demo application with named target controls (`samples/DemoApp`) for testing DevTools features, with F5 launch configuration included.
 
 Detailed notes are available in [doc/NEW_FEATURES.md](doc/NEW_FEATURES.md).
@@ -109,33 +123,40 @@ The XAML source location shown in DevTools can be opened directly in VS Code at 
 ### How it works
 
 ```
-Your App (F12 DevTools)              VS Code
+Your App (F12 DevTools)              VS Code windows
 ┌──────────────────────┐         ┌───────────────────────────────┐
 │ Double-click the     │  TCP    │ Avalonia DevTools Jump        │
-│ source location      │ ──────► │ listens on 127.0.0.1:17890    │
-│ "MainWindow.axaml:   │         │ → opens the file              │
-│  26,12"              │         │ → cursor at line 26, col 12   │
-└──────────────────────┘         └───────────────────────────────┘
+│ source location /    │ ──────► │ each window: random port,     │
+│ ">" button /         │         │ registered in /tmp/...        │
+│ Ctrl+Alt             │         │ → opens the file              │
+│ "MainWindow.axaml:   │         │ → cursor at line 26, col 12   │
+│  26,12"              │         └───────────────────────────────┘
+└──────────────────────┘
 ```
+
+Multi-window safe: every VS Code window's extension host listens on its **own random loopback port** and registers `<tmpdir>/avalonia-jump-instances/<pid>.json`. When you jump, DevTools walks its process ancestry (PPid chain) to find the extension host that launched it (F5), so the file opens in **the window that started your app** — even with multiple windows open on the same folder. Non-F5 launches fall back to the most recent debug session.
 
 ### Setup
 
 1. Install the bundled extension:
 
    ```bash
-   code --install-extension tools/vscode-avalonia-jump/avalonia-devtools-jump-0.0.1.vsix
+   code --install-extension tools/vscode-avalonia-jump/avalonia-devtools-jump-0.1.0.vsix
    ```
 
-2. Reload the VS Code window. The status bar shows `Avalonia Jump :17890` when listening.
+2. Reload the VS Code window. The status bar shows `Avalonia Jump :<port>` when listening.
 
 ### Usage
 
 1. Open DevTools with **F12** in your app
 2. Select a control (click it in the tree, or Ctrl+Shift hover)
-3. **Double-click** the source location at the bottom of the right panel
+3. Jump in any of three ways:
+   - **Double-click** the source location at the bottom of the right panel
+   - Click the **`>`** button at the end of the tree node row
+   - Press **Ctrl+Alt** (jumps the selected node; configurable via `DevToolsOptions.HotKeys.JumpToSource`)
 4. VS Code opens the file with the cursor at the exact position
 
-The port can be changed via the `avaloniaDevToolsJump.port` setting. The server binds to loopback only; no data leaves your machine. With multiple VS Code windows, the first one owns the port.
+The server binds to loopback only; no data leaves your machine.
 
 ## Current Scope
 
@@ -154,7 +175,12 @@ The project is intentionally lightweight: it does not add a remote debugging ser
 
 ## ❤️ Acknowledgements
 
-This project is entirely made possible by the rich legacy of the **Avalonia UI** team and its contributors. We are deeply grateful for their years of effort in maintaining the original `Avalonia.Diagnostics`. 
+This project stands on the shoulders of giants, and we owe thanks at every layer:
+
+- **The Avalonia UI team and its contributors** — for creating and open-sourcing the original `Avalonia.Diagnostics` (Avalonia 11) that everything here is built on. Their years of open-source work made this possible.
+- **[Sylinko](https://github.com/Sylinko) and the contributors of [Sylinko/ClassicDiagnostics.Avalonia](https://github.com/Sylinko/ClassicDiagnostics.Avalonia)** — for migrating the classic DevTools to Avalonia 12 and keeping it alive after the upstream retirement. This fork is based on their work.
+
+If you benefit from this project, please consider starring both upstream repositories and, if you can, subscribing to [Avalonia Accelerate](https://avaloniaui.net/Accelerate) to support the framework's development.
 
 ## 📄 License
 
