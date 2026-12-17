@@ -138,3 +138,43 @@ dotnet run --project samples/DemoApp/DemoApp.csproj -p:TargetFrameworks=net10.0
 3. 应用内按 **F12** 打开 DevTools
 4. Ctrl+Shift 悬停或在元素树中点击控件
 5. 右侧面板底部查看源位置；**双击**源位置 / 点击节点 **`>`** / 按 **Ctrl+Alt** 跳转到 VS Code 对应行列
+
+---
+
+## 7. Avalonia 11 兼容包（ClassicDiagnostics.Avalonia11）
+
+**提交：** `feat(legacy): add Avalonia 11 package built from the same sources`
+
+Avalonia 12 是这个项目的主目标，但仍有大量项目停留在 Avalonia 11.3.x（例如 wcats_linux 客户端）。为避免改动别人已经适配好 Avalonia 12 的代码，新增了一个**独立项目、共享同一套源码**的变体：
+
+- 项目位置：`legacy/ClassicDiagnostics.Avalonia11.csproj`
+  - 通过 `<Compile Include="..\src\**\*.cs" />` 直接编译 `src/` 下的全部 C# 源码，**零代码复制**
+  - 通过 `<AvaloniaXaml Include="..\src\**\*.axaml" Link="%(RecursiveDir)%(Filename)%(Extension)" />` 共享全部 XAML；`Link` 是必须的，否则 avares 路径会带上 `..\src\` 前缀导致资源无法解析
+  - 关闭中央包管理（`ManagePackageVersionsCentrally=false`），固定引用 Avalonia 11.3.4
+  - 定义 `AVALONIA11` 常量，启用共享源码中的条件编译分支
+- API 差异全部用 `#if AVALONIA11` 收敛：
+  - `AvaloniaMutatedApiAccessor` — Avalonia 11 用 `IRenderRoot.PointToScreen`
+  - `DevToolsDataFormats` — 字符串常量 vs `DataFormat<string>`
+  - `CommitTextBox.OnLostFocus` — `RoutedEventArgs` vs `FocusChangedEventArgs`
+  - `CommonConverters` — Avalonia 11 的 `FuncValueConverter` 没有 `convertBack` 构造参数
+  - `ElementsTreeView` 剪贴板 — `DataObject`/`SetDataObjectAsync` vs `DataTransfer`/`SetDataAsync`
+  - `PropertyValueEditorView`/`BindingSetterViewModel` — Avalonia 11 无 `CompiledBinding`
+- Avalonia 11 缺失的 UI 元件单独处理：
+  - `legacy/Overrides/Views/Shell/MainView.axaml` — 用 `ToggleButton` 实现标签栏，替代 Avalonia 12 的 `CommandBar`
+  - `legacy/Overrides/Views/Shell/MainWindow.axaml` — 不再合并 `CommandBar.axaml`，改为直接合并 `Assets/Icons.axaml`（`CommandBar.axaml` 原本会顺带引入图标字典）
+  - `TreeViewItemIndentConverter`（本项目自带一份）、`TextBoxCompat.Placeholder`（`Watermark` / `PlaceholderText` 桥接）
+
+> 踩坑：`ControlTheme` / `ControlTemplate` 里的 `Image Source="{StaticResource <图标>}"` 会在**字典加载时**按当时的父级资源栈解析并写成动态 setter；解析不到时 `StaticResourceExtension` 返回 `AvaloniaProperty.UnsetValue`，setter 随后抛 `InvalidCastException`（堆栈停在 `XamlDynamicSetters.XamlDynamicSetter_2(Image, ...)`）。
+> Avalonia 12 版能正常工作，是因为 `MainWindow.axaml` 合并的 `CommandBar.axaml` 顺带把 `Icons.axaml` 并入了 **Window.Resources**；Avalonia 11 的覆盖版删掉了 `CommandBar`，图标字典也就一起丢了。`MainView.axaml` 里自己的 `UserControl.Resources` 对模板字典不可见。
+> 修复方式是在 `legacy/Overrides/Views/Shell/MainWindow.axaml` 的 `Window.Resources` 里直接合并 `Assets/Icons.axaml`，共享源码中的 `StaticResource` 保持原样。
+
+打包与接入：
+
+```bash
+dotnet pack legacy/ClassicDiagnostics.Avalonia11.csproj -c Release -o ./nupkg
+# 得到 ClassicDiagnostics.Avalonia11.<version>.nupkg
+```
+
+客户端从官方包迁移只需两步：移除 `Avalonia.Diagnostics`，加入 `ClassicDiagnostics.Avalonia11`；`this.AttachDevTools()` 调用保持不变（命名空间同为 `ClassicDiagnostics.Avalonia`）。
+
+> 注意：`AttachDevTools()` 依赖 `Application.InputManager` 与 `ApplicationLifetime`。`AppBuilder.SetupUnsafe()` 在调用 `Application.Initialize()` **之前**就已赋值这两者，因此在 `Initialize()` 里调用是安全的（与 Avalonia 官方诊断包的用法一致）。
