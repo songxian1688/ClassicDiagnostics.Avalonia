@@ -46,6 +46,7 @@ This fork adds several practical enhancements on top of the upstream migration:
    - Press **Ctrl+Alt** (configurable via `DevToolsOptions.HotKeys.JumpToSource`, listed in the HotKeys page)
    - Multi-window safe: each VS Code window runs a companion extension (`tools/vscode-avalonia-jump`) on its own random loopback port; jump requests are routed to the window that launched the app (F5) by walking the process ancestry. See [VS Code Jump](#-vs-code-jump) below.
 4. **DemoApp sample** — A demo application with named target controls (`samples/DemoApp`) for testing DevTools features, with F5 launch configuration included.
+5. **Avalonia 11 legacy package** — `ClassicDiagnostics.Avalonia11` is built from the *same* `src/` sources with Avalonia 11.3.4 packages, so Avalonia 11 apps can replace the retired `Avalonia.Diagnostics` NuGet without touching their Avalonia 12-ready code.
 
 Detailed notes are available in [doc/NEW_FEATURES.md](doc/NEW_FEATURES.md).
 
@@ -61,13 +62,33 @@ As an open-source project building upon the incredible legacy of the Avalonia te
 
 ### 1. Install the NuGet package
 
-You can install the latest version using the .NET CLI:
+The repository ships **two packages built from the same source** — pick the one that matches your Avalonia version:
+
+| Your Avalonia | Package | Notes |
+| --- | --- | --- |
+| **12.x** | `ClassicDiagnostics.Avalonia` | Default variant, same sources as below |
+| **11.3.x** | `ClassicDiagnostics.Avalonia11` | Legacy variant; drop-in replacement for the retired `Avalonia.Diagnostics` 11 package |
 
 ```bash
+# Avalonia 12
 dotnet add package ClassicDiagnostics.Avalonia
+
+# Avalonia 11.3.x (e.g. an app not yet migrated to Avalonia 12)
+dotnet add package ClassicDiagnostics.Avalonia11
 ```
 
 or use the NuGet Package Manager in your IDE.
+
+Both packages expose the **same namespace and API** (`ClassicDiagnostics.Avalonia.AttachDevTools()`), so application code does not change when switching between them. The Avalonia 11 variant only exists because Avalonia 11 lacks a few controls the Avalonia 12 build uses (`CommandBar`, `TextBox.PlaceholderText`, `TreeViewItemIndentConverter`, clipboard data-transfer APIs); those differences are isolated behind `#if AVALONIA11` in the shared sources and a small set of XAML overrides under `legacy/Overrides/`. The Avalonia 11 window also merges `Assets/Icons.axaml` directly, because the Avalonia 12 window used to get those icon resources as a side effect of merging `CommandBar.axaml`.
+
+When migrating an Avalonia 11 project off the retired `Avalonia.Diagnostics`, remove that package and add `ClassicDiagnostics.Avalonia11`:
+
+```xml
+<!-- before -->
+<PackageReference Include="Avalonia.Diagnostics" Version="11.3.4" />
+<!-- after -->
+<PackageReference Include="ClassicDiagnostics.Avalonia11" Version="1.3.2" />
+```
 
 ### 2. Attach the DevTools
 
@@ -162,9 +183,9 @@ When no registered extension instance is found (extension not installed, or VS C
 
 ## Current Scope
 
-`ClassicDiagnostics.Avalonia` is focused on local, classic F12 diagnostics for Avalonia 12+ applications. The current preview keeps the familiar logical tree, visual tree, events, property details, overlays, hotkeys, and screenshot workflow from the original DevTools lineage.
+`ClassicDiagnostics.Avalonia` is focused on local, classic F12 diagnostics for Avalonia 12+ applications, with a companion `ClassicDiagnostics.Avalonia11` package for Avalonia 11.3.x. The current preview keeps the familiar logical tree, visual tree, events, property details, overlays, hotkeys, and screenshot workflow from the original DevTools lineage.
 
-This fork additionally ships: restored Ctrl+Shift hover inspection, XAML source location display with repository-relative paths, and VS Code jump integration via a local TCP bridge.
+This fork additionally ships: restored Ctrl+Shift hover inspection, XAML source location display with repository-relative paths, VS Code jump integration via a local TCP bridge, and an Avalonia 11 (11.3.x) package variant built from the same sources.
 
 The project is intentionally lightweight: it does not add a remote debugging service, does not replace Avalonia Accelerate, and does not try to become a full external diagnostics platform.
 
