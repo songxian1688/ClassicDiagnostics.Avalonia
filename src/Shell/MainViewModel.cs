@@ -53,6 +53,7 @@ internal class MainViewModel : ReactiveViewModelBase
         ];
 
         UpdateFocusedControl();
+        UpdateVSCodeJumpHintVisibility();
 
         var keyboard = KeyboardDevice.Instance;
         if (keyboard is not null)
@@ -134,6 +135,30 @@ internal class MainViewModel : ReactiveViewModelBase
     public bool IsHotKeysSelected => SelectedViewKind == DevToolsViewKind.HotKeys;
 
     public bool IsSettingsSelected => SelectedViewKind == DevToolsViewKind.Settings;
+
+    /// <summary>
+    /// Whether the VS Code jump info bar should be shown: no registered
+    /// Avalonia DevTools Jump instance was found and the user has not
+    /// dismissed the hint yet.
+    /// </summary>
+    public bool IsVSCodeJumpHintVisible
+    {
+        get;
+        private set => SetProperty(ref field, value);
+    } = true;
+
+    /// <summary>
+    /// Hides the VS Code jump info bar for this session.
+    /// </summary>
+    public void DismissVSCodeJumpHint()
+    {
+        IsVSCodeJumpHintVisible = false;
+    }
+
+    internal void UpdateVSCodeJumpHintVisibility()
+    {
+        IsVSCodeJumpHintVisible = XamlSourceJumper.HasRegisteredVSCodeInstance() is false;
+    }
 
     public string? FocusedControl
     {

@@ -22,6 +22,15 @@ internal static class XamlSourceJumper
     }
 
     /// <summary>
+    /// Whether at least one VS Code window with the Avalonia DevTools Jump
+    /// extension is currently registered.
+    /// </summary>
+    public static bool HasRegisteredVSCodeInstance()
+    {
+        return VSCodeJumpRouter.ResolvePort() is not null;
+    }
+
+    /// <summary>
     /// Sends the source location of the object (with ancestor fallback) to
     /// VS Code; does nothing when no source info can be resolved.
     /// </summary>
