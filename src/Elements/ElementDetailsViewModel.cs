@@ -48,38 +48,12 @@ internal class ElementDetailsViewModel : ReactiveViewModelBase, IClassesChangedL
     /// <summary>
     /// Sends the selected element's XAML source location to the local VS Code
     /// extension (Avalonia DevTools Jump) over TCP so it opens the file at that position.
+    /// Routes to the VS Code window that launched this process (F5) by walking the
+    /// ancestor PID chain; falls back to the most recent debug session.
     /// </summary>
     public void OpenInVSCode()
     {
-        var location = GetXamlSourceInfoCore(_avaloniaObject);
-        if (location is null)
-        {
-            return;
-        }
-
-        var (uri, line, col) = location.Value;
-        var payload = System.Text.Json.JsonSerializer.Serialize(new
-        {
-            path = uri.LocalPath,
-            line,
-            col
-        }) + "\n";
-
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                using var client = new System.Net.Sockets.TcpClient();
-                await client.ConnectAsync(System.Net.IPAddress.Loopback, 17890);
-                var bytes = System.Text.Encoding.UTF8.GetBytes(payload);
-                await client.GetStream().WriteAsync(bytes);
-                await client.GetStream().FlushAsync();
-            }
-            catch (Exception exception)
-            {
-                DevToolsDiagnostics.Report(exception, "Failed to send source location to VS Code (is the Avalonia DevTools Jump extension running?).");
-            }
-        });
+        XamlSourceJumper.SendToVSCode(_avaloniaObject);
     }
 
     public PropertyViewModel? SelectedProperty
@@ -162,7 +136,7 @@ internal class ElementDetailsViewModel : ReactiveViewModelBase, IClassesChangedL
         PropertyExplorer.OpenRoot(_avaloniaObject, GetRootTitle());
         _avaloniaObject.PropertyChanged += HandleRootPropertyChanged;
 
-        var sourceLocation = GetXamlSourceInfoCore(_avaloniaObject);
+        var sourceLocation = XamlSourceJumper.GetSourceInfoWithAncestorFallback(_avaloniaObject);
         if (sourceLocation is { } loc)
         {
             XamlSourceLocation = $"{GetDisplayPath(loc.Uri.LocalPath)}:{loc.Line},{loc.Col}";
@@ -574,37 +548,5 @@ internal class ElementDetailsViewModel : ReactiveViewModelBase, IClassesChangedL
         // No repository root found (published app): keep absolute paths.
         _rootDirectory = null;
         return null;
-    }
-
-    private static (Uri Uri, int Line, int Col)? GetXamlSourceInfoCore(AvaloniaObject obj)
-    {
-        try
-        {
-            var markupAsm = Assembly.Load("Avalonia.Markup.Xaml");
-            var sourceInfoType = markupAsm?.GetType("Avalonia.Markup.Xaml.Diagnostics.XamlSourceInfo");
-            if (sourceInfoType == null) return null;
-
-            var getMethod = sourceInfoType.GetMethod("GetXamlSourceInfo", new[] { typeof(object) });
-            if (getMethod == null) return null;
-
-            var info = getMethod.Invoke(null, new object[] { obj });
-            if (info == null) return null;
-
-            var uriProp = sourceInfoType.GetProperty("SourceUri");
-            var lineProp = sourceInfoType.GetProperty("LineNumber");
-            var posProp = sourceInfoType.GetProperty("LinePosition");
-
-            var uri = uriProp?.GetValue(info) as Uri;
-            var line = lineProp?.GetValue(info) as int? ?? 1;
-            var col = posProp?.GetValue(info) as int? ?? 1;
-
-            if (uri == null || !uri.IsFile) return null;
-
-            return (uri, line, col);
-        }
-        catch
-        {
-            return null;
-        }
     }
 }
