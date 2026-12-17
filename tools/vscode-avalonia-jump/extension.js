@@ -1,10 +1,29 @@
 // Avalonia DevTools Jump - VS Code extension (plain JS, no build step)
-// Listens on 127.0.0.1:<port> for newline-delimited JSON messages:
+//
+// Multi-window design:
+//  - Each VS Code window's extension host listens on a RANDOM free port
+//    (port 0), so any number of windows can coexist.
+//  - The extension writes a registration file to
+//    /tmp/avalonia-jump-instances/<exthost-pid>.json with its port.
+//  - DevTools walks its own ancestor PID chain (via /proc/<pid>/status PPid)
+//    and finds the registration whose pid is one of its ancestors — that is
+//    the window that launched the debugged app (F5). Matching falls back to
+//    "most recent debug session" for non-F5 launches.
+//  - The extension replies with an ACK ("ok" line) so DevTools can confirm
+//    delivery and report failures.
+//
+// Message format (newline-delimited JSON):
 //   {"path":"/abs/file.axaml","line":26,"col":12}
-// and opens the file at that position in the current VS Code window.
+// Reply: "ok\n"
 
 const net = require('net');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const vscode = require('vscode');
+
+const REG_DIR = path.join(os.tmpdir(), 'avalonia-jump-instances');
+const REG_FILE = path.join(REG_DIR, `${process.pid}.json`);
 
 let server = null;
 let statusItem = null;
@@ -46,13 +65,29 @@ function openLocation(msg) {
     });
 }
 
+function registerInstance(port) {
+    try {
+        fs.mkdirSync(REG_DIR, { recursive: true });
+        fs.writeFileSync(REG_FILE, JSON.stringify({
+            pid: process.pid,
+            port: port,
+            workspace: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? null,
+            updatedAt: Date.now()
+        }));
+    } catch (e) {
+        // Best effort only.
+    }
+}
+
+function unregisterInstance() {
+    try { fs.rmSync(REG_FILE, { force: true }); } catch (e) { }
+}
+
 function startServer(context) {
     stopServer();
 
-    const port = vscode.workspace.getConfiguration('avaloniaDevToolsJump').get('port', 17890);
-
     server = net.createServer((socket) => {
-        // Only loopback connections are accepted (server binds to 127.0.0.1).
+        // Only loopback connections are possible (server binds to 127.0.0.1).
         let buffer = '';
         socket.setEncoding('utf8');
         socket.on('data', (chunk) => {
@@ -69,6 +104,7 @@ function startServer(context) {
                 if (!lineStr) { continue; }
                 try {
                     openLocation(JSON.parse(lineStr));
+                    socket.write('ok\n');
                 } catch (e) {
                     // Ignore malformed messages.
                 }
@@ -79,16 +115,19 @@ function startServer(context) {
 
     server.on('error', (err) => {
         if (statusItem) {
-            statusItem.text = '$(debug-disconnect) Avalonia Jump: port ' + port + ' in use';
-            statusItem.tooltip = 'Another VS Code window may own the port. ' + err.message;
+            statusItem.text = '$(debug-disconnect) Avalonia Jump: ' + err.message;
         }
         server = null;
     });
 
-    server.listen(port, '127.0.0.1', () => {
+    // Port 0 = let the OS pick a free port; every window gets its own.
+    server.listen(0, '127.0.0.1', () => {
+        const port = server.address().port;
+        registerInstance(port);
         if (statusItem) {
             statusItem.text = '$(radio-tower) Avalonia Jump :' + port;
-            statusItem.tooltip = 'Listening on 127.0.0.1:' + port + ' for DevTools source locations';
+            statusItem.tooltip = 'Listening on 127.0.0.1:' + port +
+                ' (registered as PID ' + process.pid + ', reachable via ' + REG_DIR + ')';
         }
     });
 
@@ -96,6 +135,7 @@ function startServer(context) {
 }
 
 function stopServer() {
+    unregisterInstance();
     if (server) {
         try { server.close(); } catch (e) { }
         server = null;
@@ -107,6 +147,20 @@ function activate(context) {
     statusItem.command = 'avaloniaDevToolsJump.restartServer';
     statusItem.show();
     context.subscriptions.push(statusItem);
+
+    // Track debug sessions so DevTools can fall back to the window that
+    // most recently started debugging when the PID chain doesn't match.
+    try {
+        context.subscriptions.push(
+            vscode.debug.onDidStartDebugSession((session) => {
+                try {
+                    const entry = JSON.parse(fs.readFileSync(REG_FILE, 'utf8'));
+                    entry.lastDebugStart = Date.now();
+                    fs.writeFileSync(REG_FILE, JSON.stringify(entry));
+                } catch (e) { }
+            })
+        );
+    } catch (e) { }
 
     context.subscriptions.push(
         vscode.commands.registerCommand('avaloniaDevToolsJump.restartServer', () => startServer(context))
