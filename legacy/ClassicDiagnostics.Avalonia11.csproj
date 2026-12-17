@@ -1,0 +1,94 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Legacy build of ClassicDiagnostics targeting Avalonia 11.3.x.
+    Shares the exact same sources as the main src/ project (no code
+    duplication); only the package references differ. Packaged with the
+    id "ClassicDiagnostics.Avalonia11" so Avalonia 11 projects (e.g. the
+    WCATS client) and Avalonia 12 projects can consume their own variant.
+  -->
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+    <LangVersion>preview</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <WarningsAsErrors>nullable</WarningsAsErrors>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>ClassicDiagnostics.Avalonia</RootNamespace>
+    <AssemblyName>ClassicDiagnostics.Avalonia</AssemblyName>
+    <!-- Enables the #if AVALONIA11 branches in the shared sources. -->
+    <DefineConstants>$(DefineConstants);AVALONIA11</DefineConstants>
+    <!-- Legacy build uses classic (non-CPM) package versions pinned to Avalonia 11.3.4. -->
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <!-- Avoid colliding with the main project's obj/bin. -->
+    <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)\obj\legacy\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildProjectDirectory)\bin\legacy\</BaseOutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Description>Classic F12 DevTools for Avalonia 11.3.x - legacy variant of ClassicDiagnostics.Avalonia sharing the same source, including XAML source location and VS Code jump.</Description>
+    <Authors>Sylinko;The Avalonia Project</Authors>
+    <Version>1.3.2</Version>
+    <PackageId>ClassicDiagnostics.Avalonia11</PackageId>
+    <PackageProjectUrl>https://github.com/Sylinko/ClassicDiagnostics.Avalonia</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Sylinko/ClassicDiagnostics.Avalonia</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>avalonia;devtools;diagnostics;f12</PackageTags>
+  </PropertyGroup>
+
+  <!-- Share every source file from the main project. -->
+  <ItemGroup>
+    <Compile Include="..\src\**\*.cs" Exclude="..\src\obj\**;..\src\bin\**" />
+    <!--
+      .axaml must be AvaloniaXaml so the XAML compiler generates InitializeComponent.
+      Link metadata is required: without it the avares path keeps the "..\src\" prefix,
+      so avares://ClassicDiagnostics.Avalonia/Assets/Icons.axaml would not resolve.
+      MainView/MainWindow are overridden below (Avalonia 11 has no CommandBar).
+    -->
+    <AvaloniaXaml
+      Include="..\src\**\*.axaml"
+      Exclude="..\src\obj\**;..\src\bin\**;..\src\Views\Shell\MainView.axaml;..\src\Views\Shell\MainWindow.axaml;..\src\Assets\Controls\CommandBar.axaml"
+      Link="%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaResource
+      Include="..\src\**\*.png;..\src\**\*.ico;..\src\**\*.svg;..\src\**\*.ttf"
+      Exclude="..\src\obj\**;..\src\bin\**"
+      Link="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Avalonia 11.3.4, pinned for the legacy variant. -->
+    <PackageReference Include="Avalonia" Version="11.3.4" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="11.3.4" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.4" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="11.3.4" />
+    <PackageReference Include="IgnoresAccessChecksToGenerator" Version="1.0.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <IgnoresAccessChecksTo Include="Avalonia"/>
+    <IgnoresAccessChecksTo Include="Avalonia.Base"/>
+    <IgnoresAccessChecksTo Include="Avalonia.Controls"/>
+  </ItemGroup>
+
+  <!--
+    Points the XAML compiler at the shared axaml files; the additional
+    files entries from the main csproj are recreated here.
+  -->
+  <ItemGroup>
+    <AdditionalFiles Include="..\src\Views\Controls\BrushEditor.axaml" />
+    <AdditionalFiles Include="..\src\Views\Controls\FilterTextBox.axaml" />
+    <AdditionalFiles Include="..\src\Views\Controls\ThicknessEditor.axaml" />
+    <AdditionalFiles Include="..\src\Views\Elements\ElementsPage.axaml" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,241 @@
+<UserControl
+  x:Class="ClassicDiagnostics.Avalonia.Views.Shell.MainView" xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:diag="using:ClassicDiagnostics.Avalonia"
+  xmlns:shell="using:ClassicDiagnostics.Avalonia.Shell" x:DataType="shell:MainViewModel">
+  <!--
+    Avalonia 11 override of Views/Shell/MainView.axaml.
+    Avalonia 11 has no CommandBar/CommandBarToggleButton, so the tab strip is
+    built from ToggleButtons instead. Behaviour and layout match the Avalonia 12
+    version; only the control used for the tabs differs.
+  -->
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://ClassicDiagnostics.Avalonia/Assets/Icons.axaml"/>
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="Image.Icon">
+      <Setter Property="Width" Value="14"/>
+      <Setter Property="Height" Value="14"/>
+    </Style>
+
+    <Style Selector="ToggleButton.Tab">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0,0,0,2"/>
+      <Setter Property="CornerRadius" Value="2"/>
+      <Setter Property="Padding" Value="6,4"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border
+            Padding="{TemplateBinding Padding}"
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="{TemplateBinding CornerRadius}">
+            <ContentPresenter
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Content="{TemplateBinding Content}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+
+    <Style Selector="ToggleButton.Tab:checked /template/ Border">
+      <Setter Property="Background" Value="{DynamicResource ThemeBorderLowColor}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+    </Style>
+
+    <Style Selector="ToggleButton.Tab:pointerover /template/ Border">
+      <Setter Property="Background" Value="{DynamicResource ThemeControlMidHighBrush}"/>
+    </Style>
+
+    <Style Selector="ToggleButton.Tab:pressed /template/ Border">
+      <Setter Property="Background" Value="{DynamicResource ThemeControlHighBrush}"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid
+    ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,*,Auto">
+    <HyperlinkButton
+      Grid.Row="0" Grid.Column="0"
+      Grid.ColumnSpan="2" Padding="0,4"
+      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+      VerticalContentAlignment="Center" Background="#F3ECC0"
+      Content="Try the new Avalonia Dev Tools - now available in Accelerate." CornerRadius="0"
+      FontSize="13" FontWeight="Bold"
+      Foreground="#746D44" NavigateUri="https://avaloniaui.net/accelerate"/>
+
+    <!-- Info bar: VS Code jump requires the companion extension and a running VS Code -->
+    <Grid
+      Grid.Row="1" Grid.Column="0"
+      Grid.ColumnSpan="2" ColumnDefinitions="*,Auto"
+      Background="#E3EEF7" IsVisible="{Binding IsVSCodeJumpHintVisible}">
+      <TextBlock
+        Grid.Column="0" Margin="8,4"
+        HorizontalAlignment="Center" VerticalAlignment="Center"
+        FontSize="12" Foreground="#3E5A75" TextWrapping="Wrap"
+        Text="Code jumping needs the 'Avalonia DevTools Jump' extension (tools/vscode-avalonia-jump) installed in VS Code, and VS Code running. Install the .vsix, reload the window, then double-click a source location, click '>' on a tree node or press Ctrl+Alt."/>
+      <Button
+        Grid.Column="1" Width="24" Height="24"
+        Margin="4,0" Padding="0"
+        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+        Background="Transparent" BorderThickness="0"
+        Click="HandleDismissVSCodeJumpHint"
+        ToolTip.Tip="Dismiss for this session">
+        <TextBlock
+          FontSize="12" FontWeight="Bold"
+          Foreground="#3E5A75" Text="✕"/>
+      </Button>
+    </Grid>
+
+    <StackPanel
+      Grid.Row="2" Grid.Column="0"
+      Margin="2" Orientation="Horizontal"
+      Spacing="2">
+      <ToggleButton
+        Classes="Tab"
+        Command="{Binding SelectView}"
+        CommandParameter="{x:Static diag:DevToolsViewKind.Elements}"
+        IsChecked="{Binding IsElementsSelected, Mode=OneWay}">
+        <StackPanel
+          Orientation="Horizontal" Spacing="4">
+          <Image
+            Classes="Icon"
+            Source="{StaticResource LucideMousePointerClick}"/>
+          <TextBlock
+            VerticalAlignment="Center"
+            Text="Elements"/>
+        </StackPanel>
+      </ToggleButton>
+
+      <ToggleButton
+        Classes="Tab"
+        Command="{Binding SelectView}"
+        CommandParameter="{x:Static diag:DevToolsViewKind.Events}"
+        IsChecked="{Binding IsEventsSelected, Mode=OneWay}">
+        <StackPanel
+          Orientation="Horizontal" Spacing="4">
+          <Image
+            Classes="Icon"
+            Source="{StaticResource LucideRadioTower}"/>
+          <TextBlock
+            VerticalAlignment="Center"
+            Text="Events"/>
+        </StackPanel>
+      </ToggleButton>
+
+      <ToggleButton
+        Classes="Tab"
+        Command="{Binding SelectView}"
+        CommandParameter="{x:Static diag:DevToolsViewKind.Trace}"
+        IsChecked="{Binding IsTraceSelected, Mode=OneWay}">
+        <StackPanel
+          Orientation="Horizontal" Spacing="4">
+          <Image
+            Classes="Icon"
+            Source="{StaticResource LucideSquareTerminal}"/>
+          <TextBlock
+            VerticalAlignment="Center"
+            Text="Trace"/>
+        </StackPanel>
+      </ToggleButton>
+
+      <ToggleButton
+        Classes="Tab"
+        Command="{Binding SelectView}"
+        CommandParameter="{x:Static diag:DevToolsViewKind.HotKeys}"
+        IsChecked="{Binding IsHotKeysSelected, Mode=OneWay}">
+        <StackPanel
+          Orientation="Horizontal" Spacing="4">
+          <Image
+            Classes="Icon"
+            Source="{StaticResource LucideKeyboard}"/>
+          <TextBlock
+            VerticalAlignment="Center"
+            Text="HotKeys"/>
+        </StackPanel>
+      </ToggleButton>
+
+      <ToggleButton
+        Classes="Tab"
+        Command="{Binding SelectView}"
+        CommandParameter="{x:Static diag:DevToolsViewKind.Settings}"
+        IsChecked="{Binding IsSettingsSelected, Mode=OneWay}">
+        <StackPanel
+          Orientation="Horizontal" Spacing="4">
+          <Image
+            Classes="Icon"
+            Source="{StaticResource LucideSettings}"/>
+          <TextBlock
+            VerticalAlignment="Center"
+            Text="Settings"/>
+        </StackPanel>
+      </ToggleButton>
+    </StackPanel>
+
+    <Menu
+      Grid.Row="2" Grid.Column="1">
+      <MenuItem>
+        <MenuItem.Header>
+          <Image
+            Classes="Icon"
+            Source="{StaticResource LucideMenu}"/>
+        </MenuItem.Header>
+
+        <MenuItem Header="_File">
+          <MenuItem
+            Command="{Binding $parent[Window].Close}"
+            Header="E_xit"/>
+          <MenuItem
+            Command="{Binding Shot}"
+            Header="Screenshot" HotKey="F8">
+            <MenuItem.Icon>
+              <Image/>
+            </MenuItem.Icon>
+          </MenuItem>
+        </MenuItem>
+      </MenuItem>
+    </Menu>
+
+    <ContentControl
+      Grid.Row="3" Grid.Column="0"
+      Grid.ColumnSpan="2"
+      BorderBrush="{DynamicResource ThemeControlMidBrush}"
+      BorderThickness="0,1,0,0"
+      Content="{Binding Content}"/>
+
+    <Border
+      Grid.Row="4" Grid.Column="0"
+      Grid.ColumnSpan="2"
+      BorderBrush="{DynamicResource ThemeControlMidBrush}"
+      BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel
+          Grid.Column="0" Orientation="Horizontal"
+          Spacing="4">
+          <TextBlock>Hold Ctrl+Shift over a control to inspect.</TextBlock>
+          <Separator Margin="4,0"/>
+          <TextBlock>Focused:</TextBlock>
+          <TextBlock Text="{Binding FocusedControl}"/>
+          <Separator Margin="4,0"/>
+          <TextBlock>Pointer Over:</TextBlock>
+          <TextBlock Text="{Binding PointerOverElementName}"/>
+        </StackPanel>
+
+        <TextBlock
+          Grid.Column="1" Margin="2,0"
+          Foreground="Gray"
+          IsVisible="{Binding FreezePopups}"
+          Text="Popups frozen"/>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

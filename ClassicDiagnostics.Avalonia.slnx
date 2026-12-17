@@ -6,5 +6,6 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="src/ClassicDiagnostics.Avalonia.csproj" />
+  <Project Path="legacy/ClassicDiagnostics.Avalonia11.csproj" />
   <Project Path="tests/ClassicDiagnostics.Avalonia.Tests/ClassicDiagnostics.Avalonia.Tests.csproj" />
 </Solution>
