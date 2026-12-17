@@ -1,0 +1,27 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Launch DemoApp (net10.0)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build-demoapp",
+            "program": "${workspaceFolder}/samples/DemoApp/bin/Debug/net10.0/DemoApp.dll",
+            "args": [],
+            "cwd": "${workspaceFolder}/samples/DemoApp",
+            "console": "internalConsole",
+            "stopAtEntry": false
+        },
+        {
+            "name": "Launch DemoApp (net8.0)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build-demoapp-net8",
+            "program": "${workspaceFolder}/samples/DemoApp/bin/Debug/net8.0/DemoApp.dll",
+            "args": [],
+            "cwd": "${workspaceFolder}/samples/DemoApp",
+            "console": "internalConsole",
+            "stopAtEntry": false
+        }
+    ]
+}

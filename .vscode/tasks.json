@@ -1,0 +1,27 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build-demoapp",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/samples/DemoApp/DemoApp.csproj",
+                "-p:TargetFrameworks=net10.0"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "build-demoapp-net8",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/samples/DemoApp/DemoApp.csproj",
+                "-p:TargetFrameworks=net8.0"
+            ],
+            "problemMatcher": "$msCompile"
+        }
+    ]
+}
