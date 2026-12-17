@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DemoApp.MainWindow"
+        Title="DemoApp - F12 to open DevTools"
+        Width="800" Height="600"
+        WindowStartupLocation="Manual"
+        Position="40,40">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Margin="12"
+               Text="Press F12 to open DevTools. Hover a control, then press Ctrl+Shift to inspect it." />
+    <StackPanel DockPanel.Dock="Left" Width="220" Margin="12" Spacing="8">
+      <Button Name="LeftButton1" Content="Left Button 1" />
+      <Button Name="LeftButton2" Content="Left Button 2" />
+      <TextBox Name="LeftTextBox" PlaceholderText="Left TextBox" />
+      <CheckBox Name="LeftCheckBox" Content="Left CheckBox" />
+      <ComboBox Name="LeftComboBox" SelectedIndex="0">
+        <ComboBoxItem>Item A</ComboBoxItem>
+        <ComboBoxItem>Item B</ComboBoxItem>
+      </ComboBox>
+    </StackPanel>
+    <Grid RowDefinitions="Auto,*" Margin="12">
+      <Border Name="TargetBorder" Background="LightBlue" Padding="16" Margin="0,0,0,12">
+        <StackPanel Spacing="8">
+          <TextBlock Name="TargetTitle" Text="Target area" FontWeight="Bold" />
+          <Button Name="TargetButton" Content="Target Button (hover me + Ctrl+Shift)" />
+          <TextBox Name="TargetTextBox" PlaceholderText="Target TextBox" />
+        </StackPanel>
+      </Border>
+      <ListBox Grid.Row="1" Name="TargetList">
+        <ListBoxItem>Row 1</ListBoxItem>
+        <ListBoxItem>Row 2</ListBoxItem>
+        <ListBoxItem>Row 3</ListBoxItem>
+      </ListBox>
+    </Grid>
+  </DockPanel>
+</Window>
