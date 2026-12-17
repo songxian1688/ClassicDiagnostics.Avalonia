@@ -189,6 +189,10 @@ internal class ElementsTreeViewModel : ReactiveViewModelBase
 
     internal bool SelectControlFromCoordinator(Control control)
     {
+#if DEBUG
+        File.AppendAllText("/tmp/devtools_debug.log", $"[{DateTime.Now:HH:mm:ss.fff}] ElementsTreeViewModel.SelectControlFromCoordinator: looking for {control.GetType().Name}{Environment.NewLine}");
+#endif
+
         var node = default(TreeNodeViewModel);
         var current = control;
 
@@ -204,9 +208,15 @@ internal class ElementsTreeViewModel : ReactiveViewModelBase
 
         if (node == null)
         {
+#if DEBUG
+            File.AppendAllText("/tmp/devtools_debug.log", $"[{DateTime.Now:HH:mm:ss.fff}] Node NOT found in this tree.{Environment.NewLine}");
+#endif
             return false;
         }
 
+#if DEBUG
+        File.AppendAllText("/tmp/devtools_debug.log", $"[{DateTime.Now:HH:mm:ss.fff}] Node FOUND: {node.Model.Target?.GetType().Name ?? "null"}{Environment.NewLine}");
+#endif
         SetSelectedNodeFromCoordinator(node);
         ExpandNode(node.Parent);
         return true;

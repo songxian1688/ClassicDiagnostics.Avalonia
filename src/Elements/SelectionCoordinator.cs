@@ -65,8 +65,15 @@ internal sealed class SelectionCoordinator(
 
     public bool SelectControl(Control control, ElementsTreeViewModel? preferredTree)
     {
+#if DEBUG
+        File.AppendAllText("/tmp/devtools_debug.log", $"[{DateTime.Now:HH:mm:ss.fff}] SelectionCoordinator.SelectControl: {control.GetType().Name}, preferredTree={preferredTree?.GetType().Name ?? "null"}{Environment.NewLine}");
+#endif
+
         if (preferredTree?.SelectControlFromCoordinator(control) == true)
         {
+#if DEBUG
+            File.AppendAllText("/tmp/devtools_debug.log", $"[{DateTime.Now:HH:mm:ss.fff}] Selected in preferred tree.{Environment.NewLine}");
+#endif
             UpdateDetails(preferredTree, preferredTree.SelectedNode);
             return true;
         }
@@ -75,11 +82,17 @@ internal sealed class SelectionCoordinator(
         {
             if (tree!.SelectControlFromCoordinator(control))
             {
+#if DEBUG
+                File.AppendAllText("/tmp/devtools_debug.log", $"[{DateTime.Now:HH:mm:ss.fff}] Selected in fallback tree.{Environment.NewLine}");
+#endif
                 UpdateDetails(tree, tree.SelectedNode);
                 return true;
             }
         }
 
+#if DEBUG
+        File.AppendAllText("/tmp/devtools_debug.log", $"[{DateTime.Now:HH:mm:ss.fff}] Control NOT found in any tree!{Environment.NewLine}");
+#endif
         return false;
     }
 

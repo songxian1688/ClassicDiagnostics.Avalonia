@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Diagnostics;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input.Raw;
@@ -173,9 +175,20 @@ internal partial class MainWindow : Window, IStyleHost
 
     private void RawKeyDown(RawKeyEventArgs e)
     {
-        if (_hotKeys is null || ViewModel is not { PointerOverRoot: TopLevel root } mainViewModel)
+        if (_hotKeys is null || ViewModel is null)
         {
             return;
+        }
+
+        // Try to get PointerOverRoot from ViewModel, fallback to finding any TopLevel if null
+        var root = ViewModel.PointerOverRoot as TopLevel;
+        if (root is null)
+        {
+            root = FindApplicationTopLevel();
+            if (root is null)
+            {
+                return;
+            }
         }
 
         if (root is PopupRoot popupRoot)
@@ -186,23 +199,23 @@ internal partial class MainWindow : Window, IStyleHost
         var modifiers = MergeModifiers(e.Key, e.Modifiers.ToKeyModifiers());
         if (IsMatched(_hotKeys.ValueFramesFreeze, e.Key, modifiers))
         {
-            FreezeValueFrames(mainViewModel);
+            FreezeValueFrames(ViewModel);
         }
         else if (IsMatched(_hotKeys.ValueFramesUnfreeze, e.Key, modifiers))
         {
-            UnfreezeValueFrames(mainViewModel);
+            UnfreezeValueFrames(ViewModel);
         }
         else if (IsMatched(_hotKeys.TogglePopupFreeze, e.Key, modifiers))
         {
-            ToggleFreezePopups(root, mainViewModel);
+            ToggleFreezePopups(root, ViewModel);
         }
         else if (IsMatched(_hotKeys.ScreenshotSelectedControl, e.Key, modifiers))
         {
-            ScreenshotSelectedControl(mainViewModel);
+            ScreenshotSelectedControl(ViewModel);
         }
         else if (IsMatched(_hotKeys.InspectHoveredControl, e.Key, modifiers))
         {
-            InspectHoveredControl(root, mainViewModel);
+            InspectHoveredControl(root, ViewModel);
         }
 
         static bool IsMatched(KeyGesture gesture, Key key, KeyModifiers modifiers)
@@ -263,12 +276,20 @@ internal partial class MainWindow : Window, IStyleHost
 
     private void InspectHoveredControl(TopLevel root, MainViewModel mainViewModel)
     {
+#if DEBUG
+        var logPath = "/tmp/devtools_debug.log";
+        void Log(string msg) => File.AppendAllText(logPath, $"[{DateTime.Now:HH:mm:ss.fff}] {msg}{Environment.NewLine}");
+        Log($"InspectHoveredControl called. Root={root.GetType().Name}, LastPointerPos={_lastPointerPosition}");
+#endif
+
         Control? control = null;
 
         foreach (var popupRoot in GetPopupRoots(root))
         {
             control = GetHoveredControl(popupRoot);
-
+#if DEBUG
+            Log($"PopupRoot hit-test: {control?.GetType().Name ?? "null"}");
+#endif
             if (control != null)
             {
                 break;
@@ -276,11 +297,23 @@ internal partial class MainWindow : Window, IStyleHost
         }
 
         control ??= GetHoveredControl(root);
+#if DEBUG
+        Log($"Final hovered control: {control?.GetType().Name ?? "null"}");
+#endif
 
         if (control != null)
         {
+#if DEBUG
+            Log($"Calling SelectControl for {control.GetType().Name}");
+#endif
             mainViewModel.SelectControl(control);
         }
+#if DEBUG
+        else
+        {
+            Log("No control found under pointer.");
+        }
+#endif
     }
 
     private void HandlePopupClosing(object? sender, CancelEventArgs e)
@@ -294,6 +327,31 @@ internal partial class MainWindow : Window, IStyleHost
     private void HandleRootClosed(object? sender, EventArgs e)
     {
         Close();
+    }
+
+    /// <summary>
+    /// Fallback method to find an application TopLevel when PointerOverRoot is null.
+    /// </summary>
+    private TopLevel? FindApplicationTopLevel()
+    {
+        if (_root is TopLevel rootTl)
+        {
+            return rootTl;
+        }
+
+        var lifetime = global::Avalonia.Application.Current?.ApplicationLifetime;
+        if (lifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            foreach (var window in desktop.Windows)
+            {
+                if (window is TopLevel windowTl && !ReferenceEquals(windowTl, this) && windowTl.IsVisible)
+                {
+                    return windowTl;
+                }
+            }
+        }
+
+        return null;
     }
 
     public void SetOptions(DevToolsOptions options)

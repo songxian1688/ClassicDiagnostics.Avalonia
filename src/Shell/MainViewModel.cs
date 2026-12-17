@@ -251,6 +251,9 @@ internal class MainViewModel : ReactiveViewModelBase
 
     public void SelectControl(Control control)
     {
+#if DEBUG
+        File.AppendAllText("/tmp/devtools_debug.log", $"[{DateTime.Now:HH:mm:ss.fff}] MainViewModel.SelectControl: {control.GetType().Name}{Environment.NewLine}");
+#endif
         SelectView(DevToolsViewKind.Elements);
         _selectionCoordinator.SelectControl(control, _elements.CurrentTree);
     }
