@@ -21,6 +21,12 @@ internal partial class ElementsPage : ReactiveUserControl<ElementsPageViewModel>
         RequiredViewModel.Find.FindNext();
     }
 
+    private void HandleSourceLocationDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        RequiredViewModel.CurrentDetails?.OpenInVSCode();
+        e.Handled = true;
+    }
+
     private void HandleFindPreviousClick(object? sender, RoutedEventArgs e)
     {
         RequiredViewModel.Find.FindPrevious();

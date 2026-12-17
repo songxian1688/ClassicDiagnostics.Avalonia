@@ -135,14 +135,16 @@
       </GridSplitter.Template>
     </GridSplitter>
 
-    <Grid Grid.Column="2">
+    <Grid Grid.Column="2" RowDefinitions="*,Auto">
       <TextBlock
+        Grid.Row="0"
         HorizontalAlignment="Center" VerticalAlignment="Center"
         Foreground="Gray"
         IsVisible="{Binding CurrentDetails, Converter={x:Static ObjectConverters.IsNull}}"
         Text="No element selected"/>
 
       <TabControl
+        Grid.Row="0"
         BorderThickness="0"
         IsVisible="{Binding CurrentDetails, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TabItem
@@ -154,6 +156,19 @@
           <propertiesViews:PropertyExplorerView DataContext="{Binding #Self.ViewModel?.CurrentPropertyExplorer}"/>
         </TabItem>
       </TabControl>
+
+      <!-- XAML Source Location -->
+      <TextBlock
+        Grid.Row="1"
+        Margin="6,2"
+        FontSize="11"
+        Foreground="Gray"
+        TextWrapping="Wrap"
+        Cursor="Hand"
+        DoubleTapped="HandleSourceLocationDoubleTapped"
+        IsVisible="{Binding CurrentDetails.XamlSourceLocation, Converter={x:Static ObjectConverters.IsNotNull}}"
+        Text="{Binding CurrentDetails.XamlSourceLocation}"
+        ToolTip.Tip="{Binding CurrentDetails.XamlSourceFullPath, StringFormat='{}{0} — double-click to open in VS Code'}" />
     </Grid>
   </Grid>
 </UserControl>

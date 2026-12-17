@@ -35,6 +35,53 @@ internal class ElementDetailsViewModel : ReactiveViewModelBase, IClassesChangedL
 
     public string? SelectedEntityType => _avaloniaObject.ToString();
 
+    /// <summary>
+    /// XAML source location (file:line:col) if available via XamlSourceInfo.
+    /// </summary>
+    public string? XamlSourceLocation { get; }
+
+    /// <summary>
+    /// Full source location (fullpath:line,col) shown in tooltip.
+    /// </summary>
+    public string? XamlSourceFullPath { get; }
+
+    /// <summary>
+    /// Sends the selected element's XAML source location to the local VS Code
+    /// extension (Avalonia DevTools Jump) over TCP so it opens the file at that position.
+    /// </summary>
+    public void OpenInVSCode()
+    {
+        var location = GetXamlSourceInfoCore(_avaloniaObject);
+        if (location is null)
+        {
+            return;
+        }
+
+        var (uri, line, col) = location.Value;
+        var payload = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            path = uri.LocalPath,
+            line,
+            col
+        }) + "\n";
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var client = new System.Net.Sockets.TcpClient();
+                await client.ConnectAsync(System.Net.IPAddress.Loopback, 17890);
+                var bytes = System.Text.Encoding.UTF8.GetBytes(payload);
+                await client.GetStream().WriteAsync(bytes);
+                await client.GetStream().FlushAsync();
+            }
+            catch (Exception exception)
+            {
+                DevToolsDiagnostics.Report(exception, "Failed to send source location to VS Code (is the Avalonia DevTools Jump extension running?).");
+            }
+        });
+    }
+
     public PropertyViewModel? SelectedProperty
     {
         get => PropertyExplorer.RootObjectColumn?.SelectedProperty;
@@ -114,6 +161,13 @@ internal class ElementDetailsViewModel : ReactiveViewModelBase, IClassesChangedL
 
         PropertyExplorer.OpenRoot(_avaloniaObject, GetRootTitle());
         _avaloniaObject.PropertyChanged += HandleRootPropertyChanged;
+
+        var sourceLocation = GetXamlSourceInfoCore(_avaloniaObject);
+        if (sourceLocation is { } loc)
+        {
+            XamlSourceLocation = $"{GetDisplayPath(loc.Uri.LocalPath)}:{loc.Line},{loc.Col}";
+            XamlSourceFullPath = $"{loc.Uri.LocalPath}:{loc.Line},{loc.Col}";
+        }
 
         AppliedFrames = [];
         Classes = [];
@@ -461,5 +515,96 @@ internal class ElementDetailsViewModel : ReactiveViewModelBase, IClassesChangedL
     private string GetRootTitle()
     {
         return (_avaloniaObject as Control)?.Name ?? _avaloniaObject.GetType().GetTypeName();
+    }
+
+    /// <summary>
+    /// Returns a path relative to the repository/application root when possible,
+    /// so same-named files in different folders remain distinguishable.
+    /// </summary>
+    private static string GetDisplayPath(string fullPath)
+    {
+        try
+        {
+            var root = GetRootDirectory();
+            if (root is null)
+            {
+                return fullPath;
+            }
+
+            var relative = Path.GetRelativePath(root, fullPath);
+            // Use separators that are readable regardless of OS.
+            return relative.Replace('\\', '/');
+        }
+        catch
+        {
+            // Fall through to absolute path.
+        }
+
+        return fullPath;
+    }
+
+    private static string? _rootDirectory;
+
+    private static string? GetRootDirectory()
+    {
+        if (_rootDirectory is not null)
+        {
+            return _rootDirectory;
+        }
+
+        // Prefer a git repository root (covers source-served projects).
+        var dir = AppContext.BaseDirectory;
+        while (!string.IsNullOrEmpty(dir))
+        {
+            if (File.Exists(Path.Combine(dir, ".git")) || Directory.Exists(Path.Combine(dir, ".git")))
+            {
+                _rootDirectory = dir;
+                return _rootDirectory;
+            }
+
+            var parent = Path.GetDirectoryName(dir);
+            if (parent is null || parent == dir)
+            {
+                break;
+            }
+
+            dir = parent;
+        }
+
+        // No repository root found (published app): keep absolute paths.
+        _rootDirectory = null;
+        return null;
+    }
+
+    private static (Uri Uri, int Line, int Col)? GetXamlSourceInfoCore(AvaloniaObject obj)
+    {
+        try
+        {
+            var markupAsm = Assembly.Load("Avalonia.Markup.Xaml");
+            var sourceInfoType = markupAsm?.GetType("Avalonia.Markup.Xaml.Diagnostics.XamlSourceInfo");
+            if (sourceInfoType == null) return null;
+
+            var getMethod = sourceInfoType.GetMethod("GetXamlSourceInfo", new[] { typeof(object) });
+            if (getMethod == null) return null;
+
+            var info = getMethod.Invoke(null, new object[] { obj });
+            if (info == null) return null;
+
+            var uriProp = sourceInfoType.GetProperty("SourceUri");
+            var lineProp = sourceInfoType.GetProperty("LineNumber");
+            var posProp = sourceInfoType.GetProperty("LinePosition");
+
+            var uri = uriProp?.GetValue(info) as Uri;
+            var line = lineProp?.GetValue(info) as int? ?? 1;
+            var col = posProp?.GetValue(info) as int? ?? 1;
+
+            if (uri == null || !uri.IsFile) return null;
+
+            return (uri, line, col);
+        }
+        catch
+        {
+            return null;
+        }
     }
 }
