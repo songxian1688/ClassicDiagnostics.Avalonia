@@ -117,7 +117,7 @@ internal sealed class TreeProviderTests
         {
             var button = new Button();
             var model = new TreeNodeModel(button, null, _ => TreeNodeModelCollection.Empty);
-            var node = new TreeNodeViewModel(model);
+            var node = new TreeNodeViewModel(model, null);
 
             try
             {

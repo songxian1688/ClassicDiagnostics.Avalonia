@@ -23,11 +23,11 @@ internal sealed class ElementsSearchTests
             try
             {
                 Assert.That(TreeSearchService.Search(tree, "Button").Matches, Has.Exactly(1).Matches<TreeNodeViewModel>(
-                    node => ReferenceEquals(node.Model.Target, button)));
+                    node => ReferenceEquals(node!.Model.Target, button)));
                 Assert.That(TreeSearchService.Search(tree, "SaveButton").Matches, Has.Exactly(1).Matches<TreeNodeViewModel>(
-                    node => ReferenceEquals(node.Model.Target, button)));
+                    node => ReferenceEquals(node!.Model.Target, button)));
                 Assert.That(TreeSearchService.Search(tree, "primary").Matches, Has.Exactly(1).Matches<TreeNodeViewModel>(
-                    node => ReferenceEquals(node.Model.Target, button)));
+                    node => ReferenceEquals(node!.Model.Target, button)));
             }
             finally
             {
@@ -53,11 +53,11 @@ internal sealed class ElementsSearchTests
             try
             {
                 Assert.That(TreeSearchService.Search(tree, "#SaveButton").Matches, Has.Exactly(1).Matches<TreeNodeViewModel>(
-                    node => ReferenceEquals(node.Model.Target, button)));
+                    node => ReferenceEquals(node!.Model.Target, button)));
                 Assert.That(TreeSearchService.Search(tree, ".primary").Matches, Has.Exactly(1).Matches<TreeNodeViewModel>(
-                    node => ReferenceEquals(node.Model.Target, button)));
+                    node => ReferenceEquals(node!.Model.Target, button)));
                 Assert.That(TreeSearchService.Search(tree, "Button.primary:pointerover").Matches, Has.Exactly(1).Matches<TreeNodeViewModel>(
-                    node => ReferenceEquals(node.Model.Target, button)));
+                    node => ReferenceEquals(node!.Model.Target, button)));
             }
             finally
             {
@@ -107,7 +107,7 @@ internal sealed class ElementsSearchTests
                     Is.Empty);
                 Assert.That(
                     TreeSearchService.Search(tree, "Save.*", new TreeSearchOptions(false, true, false)).Matches,
-                    Has.Exactly(1).Matches<TreeNodeViewModel>(node => ReferenceEquals(node.Model.Target, button)));
+                    Has.Exactly(1).Matches<TreeNodeViewModel>(node => ReferenceEquals(node!.Model.Target, button)));
                 Assert.That(
                     TreeSearchService.Search(tree, "Save", new TreeSearchOptions(false, false, true)).Matches,
                     Is.Empty);
