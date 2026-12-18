@@ -150,7 +150,7 @@ Avalonia 12 是这个项目的主目标，但仍有大量项目停留在 Avaloni
 - 项目位置：`legacy/ClassicDiagnostics.Avalonia11.csproj`
   - 通过 `<Compile Include="..\src\**\*.cs" />` 直接编译 `src/` 下的全部 C# 源码，**零代码复制**
   - 通过 `<AvaloniaXaml Include="..\src\**\*.axaml" Link="%(RecursiveDir)%(Filename)%(Extension)" />` 共享全部 XAML；`Link` 是必须的，否则 avares 路径会带上 `..\src\` 前缀导致资源无法解析
-  - 关闭中央包管理（`ManagePackageVersionsCentrally=false`），固定引用 Avalonia 11.3.4
+  - 关闭中央包管理（`ManagePackageVersionsCentrally=false`），固定引用 Avalonia 11.3.17（DataGrid 无 11.3.17 发布，保持 11.3.13）
   - 定义 `AVALONIA11` 常量，启用共享源码中的条件编译分支
 - API 差异全部用 `#if AVALONIA11` 收敛：
   - `AvaloniaMutatedApiAccessor` — Avalonia 11 用 `IRenderRoot.PointToScreen`
