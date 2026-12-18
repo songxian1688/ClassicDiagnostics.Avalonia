@@ -46,7 +46,7 @@ This fork adds several practical enhancements on top of the upstream migration:
    - Press **Ctrl+Alt** (configurable via `DevToolsOptions.HotKeys.JumpToSource`, listed in the HotKeys page)
    - Multi-window safe: each VS Code window runs a companion extension (`tools/vscode-avalonia-jump`) on its own random loopback port; jump requests are routed to the window that launched the app (F5) by walking the process ancestry. See [VS Code Jump](#-vs-code-jump) below.
 4. **DemoApp sample** — A demo application with named target controls (`samples/DemoApp`) for testing DevTools features, with F5 launch configuration included.
-5. **Avalonia 11 legacy package** — `ClassicDiagnostics.Avalonia11` is built from the *same* `src/` sources with Avalonia 11.3.4 packages, so Avalonia 11 apps can replace the retired `Avalonia.Diagnostics` NuGet without touching their Avalonia 12-ready code.
+5. **Avalonia 11 legacy package** — `ClassicDiagnostics.Avalonia11` is built from the *same* `src/` sources with Avalonia 11.3.17 packages, so Avalonia 11 apps can replace the retired `Avalonia.Diagnostics` NuGet without touching their Avalonia 12-ready code.
 
 Detailed notes are available in [doc/NEW_FEATURES.md](doc/NEW_FEATURES.md).
 
@@ -87,7 +87,7 @@ When migrating an Avalonia 11 project off the retired `Avalonia.Diagnostics`, re
 <!-- before -->
 <PackageReference Include="Avalonia.Diagnostics" Version="11.3.4" />
 <!-- after -->
-<PackageReference Include="ClassicDiagnostics.Avalonia11" Version="1.3.2" />
+<PackageReference Include="ClassicDiagnostics.Avalonia11" Version="1.3.3" />
 ```
 
 ### 2. Attach the DevTools
