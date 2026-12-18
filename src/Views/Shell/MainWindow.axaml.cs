@@ -293,20 +293,11 @@ internal partial class MainWindow : Window, IStyleHost
 
     private void InspectHoveredControl(TopLevel root, MainViewModel mainViewModel)
     {
-#if DEBUG
-        var logPath = "/tmp/devtools_debug.log";
-        void Log(string msg) => File.AppendAllText(logPath, $"[{DateTime.Now:HH:mm:ss.fff}] {msg}{Environment.NewLine}");
-        Log($"InspectHoveredControl called. Root={root.GetType().Name}, LastPointerPos={_lastPointerPosition}");
-#endif
-
         Control? control = null;
 
         foreach (var popupRoot in GetPopupRoots(root))
         {
             control = GetHoveredControl(popupRoot);
-#if DEBUG
-            Log($"PopupRoot hit-test: {control?.GetType().Name ?? "null"}");
-#endif
             if (control != null)
             {
                 break;
@@ -314,23 +305,11 @@ internal partial class MainWindow : Window, IStyleHost
         }
 
         control ??= GetHoveredControl(root);
-#if DEBUG
-        Log($"Final hovered control: {control?.GetType().Name ?? "null"}");
-#endif
 
         if (control != null)
         {
-#if DEBUG
-            Log($"Calling SelectControl for {control.GetType().Name}");
-#endif
             mainViewModel.SelectControl(control);
         }
-#if DEBUG
-        else
-        {
-            Log("No control found under pointer.");
-        }
-#endif
     }
 
     private void HandlePopupClosing(object? sender, CancelEventArgs e)
