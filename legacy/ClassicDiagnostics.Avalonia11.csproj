@@ -20,7 +20,7 @@
     <AssemblyName>ClassicDiagnostics.Avalonia</AssemblyName>
     <!-- Enables the #if AVALONIA11 branches in the shared sources. -->
     <DefineConstants>$(DefineConstants);AVALONIA11</DefineConstants>
-    <!-- Legacy build uses classic (non-CPM) package versions pinned to Avalonia 11.3.4. -->
+    <!-- Legacy build uses classic (non-CPM) package versions pinned to Avalonia 11.3.17 (DataGrid 11.3.13). -->
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
     <!-- Avoid colliding with the main project's obj/bin. -->
     <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)\obj\legacy\</BaseIntermediateOutputPath>
@@ -30,7 +30,7 @@
   <PropertyGroup>
     <Description>Classic F12 DevTools for Avalonia 11.3.x - legacy variant of ClassicDiagnostics.Avalonia sharing the same source, including XAML source location and VS Code jump.</Description>
     <Authors>Sylinko;The Avalonia Project</Authors>
-    <Version>1.3.2</Version>
+    <Version>1.3.3</Version>
     <PackageId>ClassicDiagnostics.Avalonia11</PackageId>
     <PackageProjectUrl>https://github.com/Sylinko/ClassicDiagnostics.Avalonia</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Sylinko/ClassicDiagnostics.Avalonia</RepositoryUrl>
@@ -63,11 +63,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Avalonia 11.3.4, pinned for the legacy variant. -->
-    <PackageReference Include="Avalonia" Version="11.3.4" />
-    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="11.3.4" />
-    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.4" />
-    <PackageReference Include="Avalonia.Themes.Simple" Version="11.3.4" />
+    <!-- Avalonia 11.3.17, pinned for the legacy variant. DataGrid stays at 11.3.13 (no 11.3.17 release). -->
+    <PackageReference Include="Avalonia" Version="11.3.17" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="11.3.17" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="11.3.17" />
     <PackageReference Include="IgnoresAccessChecksToGenerator" Version="1.0.0">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>

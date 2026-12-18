@@ -3,6 +3,7 @@
   <PropertyGroup>
     <Description>Bringing the classic F12 DevTools back to Avalonia 12+. A community-maintained migration of the Avalonia 11 Avalonia.Diagnostics codebase.</Description>
     <Authors>Sylinko;The Avalonia Project</Authors>
+    <Version>1.3.3</Version>
     <PackageProjectUrl>https://github.com/Sylinko/ClassicDiagnostics.Avalonia</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Sylinko/ClassicDiagnostics.Avalonia</RepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
